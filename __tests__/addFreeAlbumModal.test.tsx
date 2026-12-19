@@ -112,7 +112,7 @@ describe("<AddFreeAlbumModal />", () => {
       deferred: true,
     });
     expect(mockInvalidateQueries).toHaveBeenCalledWith({
-      queryKey: ["fetchUserPurchases", { userId: mockUser.id }],
+      queryKey: ["fetchUserCollection", { userId: mockUser.id }],
     });
     expect(mockRefreshLoggedInUser).toHaveBeenCalledTimes(1);
   });
