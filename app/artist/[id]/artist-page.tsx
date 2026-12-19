@@ -157,10 +157,12 @@ export default function ArtistPage() {
     ...artistQuery,
     enabled: ready && artistQuery.enabled,
   });
+  // Servers before 2026-12-10 send isLabelProfile instead of type
+  const isLabel = data?.type === "LABEL" || !!data?.isLabelProfile;
   const labelQuery = queryLabelTrackGroups({ labelSlug: id, apiRoot });
   const labelTrackGroups = useQuery({
     ...labelQuery,
-    enabled: ready && !!data?.isLabelProfile && labelQuery.enabled,
+    enabled: ready && isLabel && labelQuery.enabled,
   });
   const [picked, setPicked] = useState<Tab>();
   const { t } = useTranslation("translation");
@@ -207,7 +209,6 @@ export default function ArtistPage() {
   const announcement = artistInfo.announcementText?.trim();
   const tourDates = artistInfo.tourDates ?? [];
   const links = artistLinks(artistInfo);
-  const isLabel = !!artistInfo.isLabelProfile;
   // The owner's roster rides on all their profiles, so only a label shows it
   const roster = isLabel ? (artistInfo.user?.artistLabels ?? []) : [];
   const rosterTitle =

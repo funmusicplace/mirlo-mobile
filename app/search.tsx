@@ -31,6 +31,7 @@ const GROUPS = [
   // Local headerSearch.albums still reads "Albums", the web heading is "Releases"
   ["isTrackGroup", "artist.releases"],
   ["isTrack", "headerSearch.tracks"],
+  ["isLabel", "headerSearch.labels"],
 ] as const;
 
 type GroupedResult = Result &
