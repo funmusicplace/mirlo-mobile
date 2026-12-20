@@ -72,7 +72,6 @@ type SubsonicAlbum = {
   artist: string;
   artistId: string;
   coverArtUrl?: string;
-  isPreorder?: boolean;
 };
 
 type SubsonicResponse = {
@@ -121,14 +120,13 @@ const fetchUserCollection: QueryFunction<
     }
   }
   return albums.map(
-    ({ id, name, artist, artistId, coverArtUrl, isPreorder }) =>
+    ({ id, name, artist, artistId, coverArtUrl }) =>
       ({
         id: Number(id.slice(3)),
         title: name,
         artist: { name: artist },
         artistId,
         urlSlug: id,
-        isPreorder,
         cover: coverArtUrl && { sizes: { 600: coverArtUrl } },
       }) as unknown as AlbumProps,
   );

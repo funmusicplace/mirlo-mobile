@@ -28,7 +28,6 @@ const page = (from: number, length: number) =>
         artist: "B",
         artistId: "ar-3",
         coverArtUrl: i ? `https://cdn.test/${from + i}` : undefined,
-        isPreorder: true,
       })),
     },
   });
@@ -67,7 +66,6 @@ test("the collection refreshes an expired token once and reads every page", asyn
     artist: { name: "B" },
     artistId: "ar-3",
     urlSlug: "al-1",
-    isPreorder: true,
     cover: { sizes: { 600: "https://cdn.test/1" } },
   });
 });
