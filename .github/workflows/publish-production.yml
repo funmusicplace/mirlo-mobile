@@ -32,7 +32,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           # eas-cli 23.x requires Node >= 22.
-          node-version: 22.x
+          node-version: 24.x
           cache: npm
 
       - name: Setup EAS
