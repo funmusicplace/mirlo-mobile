@@ -18,7 +18,7 @@ This gif displays the most recent versions of the home, search, menu, album, and
 
 ### Prerequisites
 
-- Node.js **v20+** (the CI workflow and `eas-cli` 18.x both require ≥ 20)
+- Node.js **v24+** (what the CI workflows use; two search tests hang on 22)
 - npm
 - For iOS: Xcode 26+ (Expo SDK 55 / `expo-modules-core` uses Swift 6.2 syntax — Xcode 16 ships only Swift 6.1 and won't build) and [CocoaPods](https://guides.cocoapods.org/using/getting-started.html)
 - For Android: [Android Studio](https://developer.android.com/studio) (or just the [command-line tools](https://formulae.brew.sh/cask/android-commandlinetools)) plus the API 35 system image, build-tools 35, and platform-tools
