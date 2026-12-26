@@ -71,7 +71,7 @@ type SubsonicAlbum = {
   name: string;
   artist: string;
   artistId: string;
-  coverArtUrl?: string;
+  largeImageUrl?: string;
 };
 
 type SubsonicResponse = {
@@ -120,14 +120,14 @@ const fetchUserCollection: QueryFunction<
     }
   }
   return albums.map(
-    ({ id, name, artist, artistId, coverArtUrl }) =>
+    ({ id, name, artist, artistId, largeImageUrl }) =>
       ({
         id: Number(id.slice(3)),
         title: name,
         artist: { name: artist },
         artistId,
         urlSlug: id,
-        cover: coverArtUrl && { sizes: { 600: coverArtUrl } },
+        cover: largeImageUrl && { sizes: { 600: largeImageUrl } },
       }) as unknown as AlbumProps,
   );
 };
