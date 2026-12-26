@@ -1,8 +1,9 @@
 import { View, StyleSheet, FlatList, ActivityIndicator } from "react-native";
 import { useAuthContext } from "@/state/AuthContext";
-import { router } from "expo-router";
+import { router, useIsFocused } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { queryUserCollection } from "@/queries/queries";
+import { queryAuthProfile } from "@/queries/authQueries";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MenuButton from "@/components/MenuButton";
@@ -12,9 +13,7 @@ import MirloLogo, { LOGO_LABEL, LOGO_SIZE } from "@/components/MirloLogo";
 import { useGridColumnWidth } from "@/components/TrackGroupItem";
 import CollectionPurchase, {
   CollectionEmpty,
-  CollectionItem,
 } from "@/components/CollectionPurchase";
-import { isTrackGroupPurchase, isTrackPurchase } from "@/types/typeguards";
 import ErrorNotification from "@/components/ErrorNotification";
 import { Trans, useTranslation } from "react-i18next";
 import { useColors } from "@/constants/colors";
@@ -27,37 +26,25 @@ export default function Collections() {
   const userId = user?.id;
   const { top } = useSafeAreaInsets();
   const colors = useColors();
-  const { isPending, isLoadingError, data, error } = useQuery(
-    queryUserCollection(userId),
-  );
+  // Refetched on return when stale: new purchases and their Download
+  const subscribed = useIsFocused();
+  const { isPending, isLoadingError, data, error } = useQuery({
+    ...queryUserCollection(userId),
+    subscribed,
+    // Kept while unsubscribed, or Back after 5 minutes reloads the list
+    gcTime: Infinity,
+  });
+  useQuery({ ...queryAuthProfile(), subscribed });
   const [showError, setShowError] = useState<boolean>(true);
-  const purchases = data?.results;
   const { t } = useTranslation("translation");
   const columnWidth = useGridColumnWidth();
-  const listRef = useRef<FlatList<CollectionItem>>(null);
+  const listRef = useRef<FlatList<AlbumProps>>(null);
 
   useEffect(() => {
     if (!user) {
       router.push("/login");
     }
   }, [user]);
-
-  const items = (purchases ?? []).flatMap<CollectionItem>((item) => {
-    if (isTrackGroupPurchase(item) && item.trackGroup) {
-      return [
-        { key: `album-${item.trackGroupId}`, trackGroup: item.trackGroup },
-      ];
-    } else if (isTrackPurchase(item) && item.track) {
-      return [
-        {
-          key: `track-${item.trackId}`,
-          trackGroup: item.track.trackGroup,
-          track: item.track,
-        },
-      ];
-    }
-    return [];
-  });
 
   let content: ReactNode;
   // The query is disabled while signed out, so it stays pending
@@ -85,14 +72,10 @@ export default function Collections() {
         numColumns={2}
         columnWrapperStyle={{ gap: spacing.md }}
         contentContainerStyle={{ paddingHorizontal: gutter }}
-        data={items}
-        keyExtractor={(item) => item.key}
+        data={data}
+        keyExtractor={(album) => String(album.id)}
         renderItem={({ item }) => (
-          <CollectionPurchase
-            trackGroup={item.trackGroup}
-            track={item.track}
-            width={columnWidth}
-          />
+          <CollectionPurchase trackGroup={item} width={columnWidth} />
         )}
         ListHeaderComponent={
           <Text accessibilityRole="header" style={styles.title}>

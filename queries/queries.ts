@@ -8,8 +8,7 @@ import {
 import { useId } from "react";
 import * as api from "./fetch/fetchWrapper";
 import { MirloFetchError } from "./fetch/MirloFetchError";
-
-type UserPurchase = UserTrackPurchase | UserTrackGroupPurchase;
+import { getAccessToken, refreshAccessToken } from "./fetch/session";
 
 const fetchTrackGroups: QueryFunction<
   { results: AlbumProps[] },
@@ -67,11 +66,70 @@ export function queryUserPurchases(userId: number | undefined) {
   });
 }
 
+type SubsonicAlbum = {
+  id: string;
+  name: string;
+  artist: string;
+  artistId: string;
+  largeImageUrl?: string;
+};
+
+type SubsonicResponse = {
+  "subsonic-response": {
+    status: string;
+    error?: { code: number; message: string };
+    albumList2?: { album: SubsonicAlbum[] };
+  };
+};
+
+// The most the server returns per request
+const PAGE_SIZE = 500;
+
 const fetchUserCollection: QueryFunction<
-  { results: UserPurchase[] },
+  AlbumProps[],
   ["fetchUserCollection", { userId: number | undefined }, ...any]
-> = ({ queryKey: [_, { userId }], signal }) => {
-  return api.get(`/v1/users/${userId}/collection`, {});
+> = async () => {
+  let apiKey = (await getAccessToken()) ?? "";
+  let retried = false;
+  const albums: SubsonicAlbum[] = [];
+  for (let more = true; more; ) {
+    const { "subsonic-response": res } = await api.post<null, SubsonicResponse>(
+      "/subsonic/rest/getAlbumList2",
+      null,
+      {
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          apiKey,
+          f: "json",
+          type: "newest",
+          size: String(PAGE_SIZE),
+          offset: String(albums.length),
+        }).toString(),
+      },
+    );
+    // Code 44 is a token that expired or was revoked
+    if (res.error?.code === 44 && !retried) {
+      retried = true;
+      apiKey = await refreshAccessToken(apiKey);
+    } else if (res.status !== "ok") {
+      throw new Error(res.error?.message);
+    } else {
+      const page = res.albumList2?.album ?? [];
+      albums.push(...page);
+      more = page.length === PAGE_SIZE;
+    }
+  }
+  return albums.map(
+    ({ id, name, artist, artistId, largeImageUrl }) =>
+      ({
+        id: Number(id.slice(3)),
+        title: name,
+        artist: { name: artist },
+        artistId,
+        urlSlug: id,
+        cover: largeImageUrl && { sizes: { 600: largeImageUrl } },
+      }) as unknown as AlbumProps,
+  );
 };
 
 export function queryUserCollection(userId: number | undefined) {
@@ -93,8 +151,11 @@ const fetchAlbum: QueryFunction<
     },
   ]
 > = async ({ queryKey: [_, { slug, id, apiRoot }], signal }) => {
-  const safeSlug = Array.isArray(slug) ? slug[0] : slug;
-  const safeId = Array.isArray(id) ? id[0] : id;
+  let safeSlug = Array.isArray(slug) ? slug[0] : slug;
+  let safeId = Array.isArray(id) ? id[0] : id;
+  // Collection ids, the API reads a number with an empty artistId as an id
+  const subsonic = `${safeId}/${safeSlug}`.match(/^ar-\d+\/al-(\d+)$/);
+  if (subsonic) [safeSlug, safeId] = [subsonic[1], ""];
   const { result } = await api.get<{ result: AlbumProps }>(
     `/v1/trackGroups/${safeSlug}/?artistId=${safeId}`,
     { signal, apiRoot },

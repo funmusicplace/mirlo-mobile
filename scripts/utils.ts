@@ -72,17 +72,7 @@ export const isTrackOwnedOrPreview = (
   ) {
     return false;
   }
-  if (!user) {
-    return false;
-  }
-  const lookInTrackGroup = trackGroup ?? track.trackGroup;
-  // Ids from another instance never match this user's purchases
-  if (lookInTrackGroup.apiRoot) return false;
-  const ownsTrack = lookInTrackGroup.artistId === user.id;
-  const boughtTrack = !!lookInTrackGroup.userTrackGroupPurchases?.find(
-    (utgp) => utgp.userId === user.id,
-  );
-  return ownsTrack || boughtTrack;
+  return isTrackOwned(track, trackGroup, user);
 };
 
 export function playableTracks(

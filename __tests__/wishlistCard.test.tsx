@@ -47,6 +47,7 @@ const track = album.tracks![0];
 const mockUser = createMockUser({
   id: 1,
   wishlist: [{ userId: 1, trackGroupId: 9 }],
+  userTrackGroupPurchases: [{ trackGroupId: 9 }],
   trackFavorites: [
     { userId: 1, trackId: track.id, track, createdAt: new Date() },
   ],
