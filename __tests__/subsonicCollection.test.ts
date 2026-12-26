@@ -27,7 +27,7 @@ const page = (from: number, length: number) =>
         name: "A",
         artist: "B",
         artistId: "ar-3",
-        coverArtUrl: i ? `https://cdn.test/${from + i}` : undefined,
+        largeImageUrl: i ? `https://cdn.test/${from + i}` : undefined,
       })),
     },
   });
