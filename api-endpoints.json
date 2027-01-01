@@ -8,6 +8,11 @@
       "sources": ["queries/authQueries.ts"]
     },
     {
+      "method": "POST",
+      "path": "/subsonic/rest/getAlbumList2",
+      "sources": ["queries/queries.ts"]
+    },
+    {
       "method": "GET",
       "path": "/v1/artists",
       "sources": ["state/SearchContext.tsx"]
@@ -96,11 +101,6 @@
       "method": "GET",
       "path": "/v1/tracks/{param}/trackPlay",
       "sources": ["state/PlayerContext.tsx"]
-    },
-    {
-      "method": "GET",
-      "path": "/v1/users/{param}/collection",
-      "sources": ["queries/queries.ts"]
     },
     {
       "method": "GET",

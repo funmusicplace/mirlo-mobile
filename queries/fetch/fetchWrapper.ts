@@ -58,7 +58,10 @@ async function fetchWrapper<R>(
     let message: string = text;
     try {
       const parsed = JSON.parse(text);
-      if (parsed && typeof parsed.error === "string") message = parsed.error;
+      // Subsonic answers carry the error in an envelope
+      const error =
+        parsed?.["subsonic-response"]?.error?.message ?? parsed?.error;
+      if (typeof error === "string") message = error;
     } catch {
       // not JSON — keep the raw text as the message
     }

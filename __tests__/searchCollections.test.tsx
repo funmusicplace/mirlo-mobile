@@ -14,6 +14,10 @@ const mockRouter = {
 jest.mock("expo-router", () => ({
   router: mockRouter,
   useRouter: () => mockRouter,
+  useIsFocused: () => true,
+}));
+jest.mock("@/queries/authQueries", () => ({
+  queryAuthProfile: () => ({ queryKey: ["fetchProfile"] }),
 }));
 
 jest.mock("react-native-safe-area-context", () => {

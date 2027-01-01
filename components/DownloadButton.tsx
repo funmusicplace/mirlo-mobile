@@ -3,6 +3,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import Button from "@/components/Button";
+import { useAuthContext } from "@/state/AuthContext";
 
 type DownloadButtonProps = {
   trackGroup: AlbumProps;
@@ -18,9 +19,14 @@ export default function DownloadButton({
 }: DownloadButtonProps) {
   const router = useRouter();
   const { t } = useTranslation("translation");
+  const { user } = useAuthContext();
+  // Releases with only some tracks bought have no download
+  const owned = user?.userTrackGroupPurchases?.some(
+    (purchase) => purchase.trackGroupId === trackGroup.id,
+  );
 
   // The web keeps a pre-order's files back until it ships
-  if (trackGroup.isPreorder) return null;
+  if (trackGroup.isPreorder || !owned) return null;
 
   return (
     <Button

@@ -57,7 +57,7 @@ export default function AddFreeAlbumModal() {
         throw new Error("Unexpected purchase response");
       }
       queryClient.invalidateQueries({
-        queryKey: ["fetchUserPurchases", { userId: user.id }],
+        queryKey: ["fetchUserCollection", { userId: user.id }],
       });
       refreshLoggedInUser();
       setIsAdded(true);
