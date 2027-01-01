@@ -169,14 +169,18 @@ test("search groups results in the web order", async () => {
   jest.useFakeTimers();
   mockQueries.fetchTags = loaded({ results: [{ tag: "ambient" }] });
   const artist = { name: "Elec Artist", id: 1, urlSlug: "elec" };
-  mockGetMany.mockImplementation(async (url: string) => {
-    if (url === "/v1/artists") return { results: [artist] };
-    if (url === "/v1/trackGroups") {
-      return { results: [{ title: "Elec Album", id: 2, artist }] };
-    }
-    if (url === "/v1/tracks") return { results: [] };
-    return { results: [{ tag: "electronic" }] };
-  });
+  const label = { name: "Constellation", id: 3, urlSlug: "constellation" };
+  mockGetMany.mockImplementation(
+    async (url: string, init: unknown, query?: { isLabel?: string }) => {
+      if (url === "/v1/artists")
+        return { results: [query?.isLabel === "true" ? label : artist] };
+      if (url === "/v1/trackGroups") {
+        return { results: [{ title: "Elec Album", id: 2, artist }] };
+      }
+      if (url === "/v1/tracks") return { results: [] };
+      return { results: [{ tag: "electronic" }] };
+    },
+  );
   const { SearchContextProvider } = require("@/state/SearchContext");
   const Search = require("@/app/search").default;
   render(
@@ -192,7 +196,7 @@ test("search groups results in the web order", async () => {
   });
   await screen.findByText("Tags");
   const texts = screen
-    .getAllByText(/^(Tags|Artists|Releases|Tracks)$|Elec|electronic/)
+    .getAllByText(/^(Tags|Artists|Releases|Tracks|Labels)$|Elec|electronic/)
     .map((node) => node.props.children);
   expect(texts).toEqual([
     "Tags",
@@ -201,10 +205,13 @@ test("search groups results in the web order", async () => {
     "Elec Artist",
     "Releases",
     "Elec Artist · Elec Album",
+    // The list's first 10 cells end at this heading, before the label's row
+    "Labels",
   ]);
   // The website's header search sends the same requests
   expect(mockGetMany.mock.calls).toEqual([
-    ["/v1/artists", {}, { name: "elec", take: "10" }],
+    ["/v1/artists", {}, { name: "elec", isLabel: "false", take: "10" }],
+    ["/v1/artists", {}, { name: "elec", isLabel: "true", take: "10" }],
     ["/v1/trackGroups", {}, { q: "elec", take: "10" }],
     ["/v1/tracks", {}, { q: "elec", take: "10" }],
     ["/v1/tags", {}, { tag: "elec", orderBy: "count", take: "10" }],

@@ -214,7 +214,7 @@ describe("artist page tabs", () => {
       id: 1,
       name: "Constellation",
       bio: "",
-      isLabelProfile: true,
+      type: "LABEL",
       user: {
         artistLabels: [rosterEntry(artistWith()), rosterEntry(jessica)],
       },
@@ -372,7 +372,7 @@ describe("artist page tabs", () => {
 
   test("an artist the label owner also owns, or a label without artists, has no tabs", () => {
     // The API sends the owner's roster on every profile the owner has
-    page({ isLabelProfile: false });
+    page({ type: "ARTIST" });
     expect(screen.queryByRole("tab")).toBeNull();
     expect(screen.queryByRole("tablist")).toBeNull();
     expect(screen.queryByRole("link", { name: "Joni Void" })).toBeNull();
@@ -388,5 +388,10 @@ describe("artist page tabs", () => {
     expect(
       screen.getByRole("link", { name: "Hyper Natural, Joni Void" }),
     ).toBeTruthy();
+  });
+
+  test("a server from before the type field marks a label with isLabelProfile", () => {
+    page({ type: undefined, isLabelProfile: true });
+    expect(tabNames()).toEqual(["Roster", "Releases"]);
   });
 });

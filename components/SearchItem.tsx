@@ -67,7 +67,7 @@ const constructUrl = (r: any) => {
     return `/artist/${r.artistId}/album/${r.trackGroupId}/tracks/${r.id}` as const;
   } else if (r.isTrackGroup) {
     return `/artist/${r.artistId}/album/${r.trackGroupId}/album-tracks` as const; // as const tells typescript this is a literal string pattern
-  } else if (r.isArtist) {
+  } else if (r.isArtist || r.isLabel) {
     return `/artist/${r.artistId}/artist-page` as const;
   } else {
     return `/tags/${r.name}` as const;

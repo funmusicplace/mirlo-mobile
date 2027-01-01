@@ -211,6 +211,7 @@ interface Artist {
   enabled: boolean;
   createdAt: string;
   isLabelProfile?: boolean;
+  type?: "ARTIST" | "LABEL" | "LISTENER";
   artistLabels?: ArtistLabel[];
   trackGroups: AlbumProps[];
   links?: string[];

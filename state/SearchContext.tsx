@@ -67,27 +67,26 @@ export const SearchContextProvider: React.FC<{
 
   async function getOptions(searchString: string) {
     const term = searchString.trim();
-    const artists = await api.getMany<Artist>(
-      `/v1/artists`,
-      {},
-      { name: term, take: TAKE },
-    );
-    // q matches the title or the artist name
-    const trackGroups = await api.getMany<AlbumProps>(
-      `/v1/trackGroups`,
-      {},
-      { q: term, take: TAKE },
-    );
-    const tracks = await api.getMany<RNTrack>(
-      `/v1/tracks`,
-      {},
-      { q: term, take: TAKE },
-    );
-    const tags = await api.getMany<Tag>(
-      `/v1/tags`,
-      {},
-      { tag: term, orderBy: "count", take: TAKE },
-    );
+    const [artists, labels, trackGroups, tracks, tags] = await Promise.all([
+      api.getMany<Artist>(
+        `/v1/artists`,
+        {},
+        { name: term, isLabel: "false", take: TAKE },
+      ),
+      api.getMany<Artist>(
+        `/v1/artists`,
+        {},
+        { name: term, isLabel: "true", take: TAKE },
+      ),
+      // q matches the title or the artist name
+      api.getMany<AlbumProps>(`/v1/trackGroups`, {}, { q: term, take: TAKE }),
+      api.getMany<RNTrack>(`/v1/tracks`, {}, { q: term, take: TAKE }),
+      api.getMany<Tag>(
+        `/v1/tags`,
+        {},
+        { tag: term, orderBy: "count", take: TAKE },
+      ),
+    ]);
     const results = [
       ...artists.results.map((r, rid) => ({
         firstInCategory: rid === 0,
@@ -97,6 +96,12 @@ export const SearchContextProvider: React.FC<{
         avatar: r.avatar,
         name: r.name,
         isArtist: true,
+      })),
+      ...labels.results.map((r) => ({
+        id: r.id,
+        artistId: r.urlSlug ?? r.id,
+        name: r.name,
+        isLabel: true,
       })),
       ...trackGroups.results.map((tr, trid) => ({
         firstInCategory: trid === 0,
